@@ -1049,7 +1049,7 @@
                    }
                }
 
-               /* ===================== RWD：手機（≤720px，依內容自動縮放至單一畫面） ===================== */
+               /* ===================== RWD：手機（≤720px，內容自然增高） ===================== */
                @media(max-width:720px) {
                    #game {
                        background: #f6fbfd
@@ -1078,24 +1078,43 @@
                        transform-origin: top center
                    }
 
+                   .welcome-card .badge {
+                       font-size: 1.55rem
+                   }
+
+                   .welcome-card .subtitle {
+                       font-size: 1.65rem
+                   }
+
+                   .welcome-card .rules h2 {
+                       font-size: 1.75rem
+                   }
+
+                   .welcome-card .rules ul {
+                       font-size: 1.6rem;
+                       line-height: 1.25
+                   }
+
+                   .welcome-card .btn {
+                       font-size: 1.95rem
+                   }
+
                    #game.is-active {
                        min-height: 100svh;
-                       height: 100svh;
-                       max-height: 100svh;
                        display: block;
-                       overflow: hidden
+                       overflow-x: hidden;
+                       overflow-y: auto
                    }
 
                    .game-fit {
-                       position: absolute;
-                       top: 0;
-                       left: 50%;
+                       position: relative;
+                       top: auto;
+                       left: auto;
                        display: flex;
                        flex-direction: column;
                        width: 100%;
                        min-height: 100%;
-                       transform: translateX(-50%);
-                       transform-origin: top center
+                       transform: none
                    }
 
                    #result.is-active {
@@ -1198,20 +1217,11 @@
                        display: none
                    }
 
-                   .panel-title {
-                       margin: 0;
-                       text-align: center
-                   }
-
-                   .map-status {
-                       margin: 0 0 .25rem
-                   }
-
                    .map-compass {
-                       top: 21%;
+                       top: 12%;
                        left: 3%;
-                       width: 54px;
-                       height: 61px
+                       width: 62px;
+                       height: 70px
                    }
 
                    .map-trees {
@@ -1233,10 +1243,14 @@
                    #map {
                        flex: 0 0 auto;
                        min-height: 0;
-                       width: min(84%,330px);
-                       height: clamp(145px,18svh,180px);
+                       width: min(96%,390px);
+                       height: clamp(210px,28svh,290px);
                        max-height: none;
                        align-self: center
+                   }
+
+                   .region-label {
+                       font-size: 16px
                    }
 
                    .scenic {
@@ -1271,19 +1285,21 @@
                        margin: .2rem auto 0;
                        padding: .18rem .5rem;
                        border-radius: 999px;
-                       background: rgba(255,255,255,.82)
+                       background: rgba(255,255,255,.82);
+                       font-size: 1rem
                    }
 
                    /* 題目與選項依文字長度自然增高 */
                    .quiz-panel {
-                       flex: 1 1 auto;
+                       flex: 0 0 auto;
                        min-height: 0;
                        align-self: stretch;
                        display: flex
                    }
 
                    .quiz-card {
-                       flex: 1;
+                       flex: 0 0 auto;
+                       width: 100%;
                        display: flex;
                        flex-direction: column;
                        min-height: 0;
@@ -1292,7 +1308,7 @@
 
                    .q-tag {
                        margin-left: 2.2rem;
-                       font-size: .85rem;
+                       font-size: .95rem;
                        padding: .2rem .7rem
                    }
 
@@ -1306,20 +1322,21 @@
                    .q-text {
                        margin: .1rem 0 .5rem;
                        line-height: 1.5;
-                       font-size: 1.15rem
+                       font-size: 1.35rem
                    }
 
                    .options {
-                       flex: 1 1 auto;
+                       flex: 0 0 auto;
                        display: flex;
                        flex-direction: column;
                        gap: .45rem
                    }
 
                    .option {
-                       flex: 1 1 0;
-                       min-height: 42px;
-                       padding: .35rem .9rem;
+                       flex: 0 0 auto;
+                       min-height: 54px;
+                       padding: .55rem .9rem;
+                       font-size: 1.1rem;
                        overflow-wrap: anywhere
                    }
 
@@ -1339,7 +1356,7 @@
                    }
 
                    .q-text {
-                       font-size: 1.05rem
+                       font-size: 1.2rem
                    }
 
                    .scenic-art {
@@ -1347,7 +1364,7 @@
                        min-height: 78px
                    }
                }
-               /* 手機矮螢幕（可視高度 < 932px）：選項改 2×2，再由程式計算最佳縮放比例 */
+               /* 手機矮螢幕（可視高度 < 932px）：選項改 2×2，維持自然內容高度 */
                @media(max-width:720px) and (max-height:931px) {
                    .options {
                        display: grid;
@@ -1357,15 +1374,23 @@
                    }
 
                    .option {
-                       min-height: 0;
-                       padding: .35rem .7rem;
-                       font-size: 1rem
+                       align-items: flex-start;
+                       flex-direction: column;
+                       gap: .3rem;
+                       min-height: 54px;
+                       padding: .5rem .7rem;
+                       font-size: 1.08rem
                    }
 
-                       .option .num {
-                           flex: 0 0 30px;
-                           height: 30px
-                       }
+                   .option > span:last-child {
+                       width: 100%
+                   }
+
+                   .option .num {
+                       flex: 0 0 30px;
+                       width: 30px;
+                       height: 30px
+                   }
 
                    .scenic-art {
                        height: 9vh;
@@ -1436,8 +1461,6 @@
 
   <div class="stage">
     <aside class="map-panel">
-      <h3 class="panel-title">南投縣 13 鄉鎮市</h3>
-      <p class="map-status" id="mapStatus">正在載入行政區圖資……</p>
       <img class="map-compass" src="images/game_compass.svg" alt="" aria-hidden="true">
       <img class="map-trees map-trees-left" src="images/game_trees.svg" alt="" aria-hidden="true">
       <img class="map-trees map-trees-right" src="images/game_trees.svg" alt="" aria-hidden="true">
@@ -1511,11 +1534,9 @@ try{
     .attr('class','region-label').attr('data-town', d=>d.properties.TOWNNAME)
     .attr('x', d=>path.centroid(d)[0]).attr('y', d=>path.centroid(d)[1]).attr('dy','.35em')
     .text(d=>d.properties.TOWNNAME);
-  document.getElementById('mapStatus').textContent = '答題時，對應轄區會亮起。';
   mapReady = true;
 }catch(err){
   drawFallbackMap();
-  document.getElementById('mapStatus').textContent = '（示意地圖）答題時對應轄區會亮起。';
   console.warn('改用手繪示意地圖：', err);
 }
 if(queue.length) highlightRegion(MEDIA[queue[pos].pic].area);
@@ -1658,7 +1679,7 @@ const resultCard = document.querySelector('.result-card');
 
 let queue = [], pos = 0, score = 0;
 
-/* 手機與平板依可視區和題目長度自動縮放，避免卡片超出畫面。 */
+/* 平板依可視區自動縮放；手機保留自然內容高度並允許捲動。 */
 function fitElementToViewport(element, container, maxLogicalWidth = Infinity, alignTop = false){
   const style = getComputedStyle(container);
   const padTop = parseFloat(style.paddingTop) || 0;
@@ -1729,7 +1750,13 @@ function fitMobileScreen(){
     fitWelcomeArtwork();
   }
   if(screens.game.classList.contains('is-active')){
-    fitElementToViewport(gameFit, screens.game, Infinity, isTablet);
+    if(isTablet){
+      fitElementToViewport(gameFit, screens.game, Infinity, true);
+    }else{
+      gameFit.style.width = '';
+      gameFit.style.top = '';
+      gameFit.style.transform = '';
+    }
   }
   if(isMobile && screens.result.classList.contains('is-active')){
     fitElementToViewport(resultCard, screens.result, 560);
