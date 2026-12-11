@@ -524,6 +524,10 @@
                    filter: drop-shadow(0 2px 3px rgba(66,84,54,.3))
                }
 
+               .mobile-town-name {
+                   display: none
+               }
+
                .region {
                    fill: #cde7d3;
                    stroke: #ffffff;
@@ -1208,7 +1212,8 @@
                    /* 地圖與景點上下堆疊；卡片依內容自然增高，避免擠壓題目 */
                    .map-panel {
                        flex: 0 0 auto;
-                       min-height: auto;
+                       height: var(--mobile-map-height,210px);
+                       min-height: 160px;
                        align-self: stretch;
                        display: flex;
                        flex-direction: column;
@@ -1236,10 +1241,7 @@
                    }
 
                    .map-compass {
-                       top: 12%;
-                       left: 3%;
-                       width: 62px;
-                       height: 70px
+                       display: none
                    }
 
                    .map-trees {
@@ -1259,21 +1261,48 @@
                    }
 
                    #map {
-                       flex: 0 0 auto;
+                       position: absolute;
+                       z-index: 2;
+                       top: .9rem;
+                       left: .9rem;
                        min-height: 0;
-                       width: min(96%,390px);
-                       height: var(--mobile-map-height,210px);
-                       max-height: none;
-                       align-self: center
+                       width: 92px;
+                       height: 102px;
+                       filter: drop-shadow(0 3px 5px rgba(17,63,82,.28))
                    }
 
-                   .region-label {
-                       font-size: 16px
+                   #map .region:not(.active),
+                   #map .region-label,
+                   #map .map-pin {
+                       display: none
+                   }
+
+                   .mobile-town-name {
+                       position: absolute;
+                       z-index: 3;
+                       top: 6.2rem;
+                       left: .9rem;
+                       display: block;
+                       width: 92px;
+                       padding: .16rem .35rem;
+                       border: 2px solid rgba(255,255,255,.9);
+                       border-radius: 999px;
+                       background: rgba(255,253,248,.92);
+                       box-shadow: 0 3px 8px rgba(17,63,82,.2);
+                       color: var(--green-dark);
+                       font-size: .9rem;
+                       font-weight: 800;
+                       line-height: 1.2;
+                       text-align: center
                    }
 
                    .scenic {
-                       flex: 0 0 auto;
-                       margin: .15rem 0 0
+                       position: absolute;
+                       z-index: 2;
+                       right: .85rem;
+                       bottom: .65rem;
+                       left: .85rem;
+                       margin: 0
                    }
 
                    .scenic::before {
@@ -1483,6 +1512,7 @@
       <img class="map-trees map-trees-left" src="images/game_trees.svg" alt="" aria-hidden="true">
       <img class="map-trees map-trees-right" src="images/game_trees.svg" alt="" aria-hidden="true">
       <svg id="map" viewBox="0 0 300 300" role="img" aria-label="南投縣 13 鄉鎮市地圖"></svg>
+      <span id="mobileTownName" class="mobile-town-name" aria-hidden="true"></span>
       <figure class="scenic">
         <div id="scenicArt" class="scenic-art"></div>
         <figcaption><span class="station-sign" id="stationSign">第 1 站</span>本關景點：<b id="scenicName">日月潭</b><span id="scenicArea" class="scenic-area">魚池鄉</span></figcaption>
@@ -1635,7 +1665,7 @@ const SCENIC_LOCATIONS = [
 /* ============================================================
  * 題庫（示意草稿，法令內容請承辦同仁核對）
  * ============================================================ */
-/* 28 題題庫（第 1~5 題宣導小知識為官方提供；第 6~28 題為查補，對外前請核對）
+/* 36 題題庫（第 1~5 題宣導小知識為官方提供；第 6~28 題為查補；第 29~36 題為檔案應用題）
  * note 欄位＝宣導小知識（僅於答錯時顯示） */
 const QUESTIONS = [
   { question:"小明有一筆「農牧用地」，想在上面興建一間工廠，他認為「土地是自己的，應該可以自由使用」。請問這個想法是否正確？",
@@ -1722,6 +1752,30 @@ const QUESTIONS = [
   { question:"現行制度下，買賣成交案件實際資訊的申報義務人是誰？",
     options:["買方（權利人）獨自申報","賣方（義務人）獨自申報","地政士或不動產經紀業者優先申報","買方與賣方共同申報"], answer:4,
     note:"實價登錄 2.0 起，買賣成交案件的實際資訊改由買賣雙方（權利人與義務人）共同申報；若有委任地政士或不動產經紀業者，亦可由其協助辦理申報。" },
+  { question:"檔案月是幾月？",
+    options:["1 月","5 月","7 月","11 月"], answer:3,
+    note:"每年 7 月是「檔案月」。" },
+  { question:"檔案申請處理天數？",
+    options:["30 日","40 日","50 日","60 日"], answer:1,
+    note:"檔案申請的處理天數為 30 日。" },
+  { question:"哪部法規保障檔案應用申請權？",
+    options:["土地法","檔案法","民法","刑法"], answer:2,
+    note:"檔案應用申請權由《檔案法》保障。" },
+  { question:"依檔案法第 18 條規定，檔案有下列何項情形之一者，各機關得拒絕申請？",
+    options:["有關國家機密者","有關工商秘密者","有關犯罪資料者","以上皆是"], answer:4,
+    note:"國家機密、工商秘密或犯罪資料等情形均在題目所列範圍內，因此答案為「以上皆是」。" },
+  { question:"申請人閱覽、抄錄或複製檔案，應保持檔案資料完整，並不得有下列何種行為？",
+    options:["添註、塗改、更換、抽取、圈點或污損檔案","拆散已裝訂完成之檔案","以其他方法破壞或變更檔案內容","以上皆是"], answer:4,
+    note:"題目所列行為均不得進行，因此答案為「以上皆是」。" },
+  { question:"檔案法為民國幾年實施？",
+    options:["民國 88 年","民國 89 年","民國 90 年","民國 91 年"], answer:4,
+    note:"《檔案法》自民國 91 年實施。" },
+  { question:"檔案應用申請受理後，幾日內要完成准駁？",
+    options:["15 日","30 日","40 日","50 日"], answer:2,
+    note:"檔案應用申請受理後，應於 30 日內完成准駁。" },
+  { question:"機關對於申請檔案應用案件，認其不合規定或資料不全者，應通知申請人於幾日內補正？",
+    options:["7 日","10 日","15 日","30 日"], answer:1,
+    note:"申請不合規定或資料不全時，應通知申請人於 7 日內補正。" },
 ];
 
 /* ============================================================
@@ -1736,6 +1790,68 @@ const gameFit = $('gameFit');
 const resultCard = document.querySelector('.result-card');
 
 let queue = [], pos = 0, score = 0;
+let soundContext = null;
+
+/* 答對與過關使用不同的合成提示音，不需另外載入音效檔。 */
+function playToneSequence(notes, waveType, baseVolume){
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if(!AudioContextClass) return;
+
+  try{
+    if(!soundContext) soundContext = new AudioContextClass();
+    const play = () => {
+      const startTime = soundContext.currentTime + .02;
+      notes.forEach(note => {
+        const oscillator = soundContext.createOscillator();
+        const gain = soundContext.createGain();
+        const noteStart = startTime + note.delay;
+        const noteEnd = noteStart + note.duration;
+        const volume = note.volume || baseVolume;
+
+        oscillator.type = waveType;
+        oscillator.frequency.setValueAtTime(note.frequency, noteStart);
+        gain.gain.setValueAtTime(.0001, noteStart);
+        gain.gain.exponentialRampToValueAtTime(volume, noteStart + .015);
+        gain.gain.exponentialRampToValueAtTime(.0001, noteEnd);
+        oscillator.connect(gain);
+        gain.connect(soundContext.destination);
+        oscillator.start(noteStart);
+        oscillator.stop(noteEnd + .03);
+      });
+    };
+
+    if(soundContext.state === 'suspended'){
+      soundContext.resume().then(play).catch(()=>{});
+    }else{
+      play();
+    }
+  }catch(err){
+    console.warn('提示音效無法播放：', err);
+  }
+}
+
+function playCorrectSound(){
+  playToneSequence([
+    { frequency:783.99, delay:0, duration:.11, volume:.07 },
+    { frequency:1046.5, delay:.07, duration:.16, volume:.085 },
+    { frequency:1318.51, delay:.16, duration:.3, volume:.09 },
+  ], 'triangle', .075);
+  playToneSequence([
+    { frequency:1567.98, delay:.16, duration:.23, volume:.03 },
+    { frequency:2093, delay:.25, duration:.2, volume:.024 },
+  ], 'sine', .025);
+}
+
+function playVictorySound(){
+  playToneSequence([
+    { frequency:523.25, delay:0, duration:.16 },
+    { frequency:659.25, delay:.13, duration:.16 },
+    { frequency:783.99, delay:.26, duration:.18 },
+    { frequency:1046.5, delay:.4, duration:.4, volume:.12 },
+    { frequency:783.99, delay:.4, duration:.4, volume:.055 },
+    { frequency:659.25, delay:.4, duration:.4, volume:.045 },
+  ], 'triangle', .09);
+}
 
 /* 平板依可視區自動縮放；手機保留自然內容高度並允許捲動。 */
 function fitElementToViewport(element, container, maxLogicalWidth = Infinity, alignTop = false){
@@ -1814,6 +1930,8 @@ function fitMobileMapToQuestion(){
 function fitMobileScreen(){
   const isMobile = matchMedia('(max-width:720px)').matches;
   const isTablet = matchMedia('(min-width:721px) and (max-width:1100px)').matches;
+  const activeRegion = document.querySelector('#map .region.active');
+  if(mapReady && activeRegion) fitMapToActiveRegion(activeRegion.dataset.town);
   if(!isMobile){
     [welcomeCard, resultCard].forEach(element => {
       element.style.width = '';
@@ -1865,7 +1983,7 @@ function shuffle(arr){
   for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
   return a;
 }
-// 每局從 28 題與不同鄉鎮各抽 5 個；同一鄉鎮有多張照片時隨機選一張。
+// 每局從 36 題與不同鄉鎮各抽 5 個；題目與景點獨立隨機，同一鄉鎮有多張照片時再隨機選一張。
 function pickScenicMedia(count){
   return shuffle(SCENIC_LOCATIONS).slice(0, count).map(location => ({
     ...shuffle(location.media)[0],
@@ -1926,10 +2044,37 @@ function renderQuestion(){
     fitMobileScreen();
   });
 }
+
+/* 手機只裁切顯示目前鄉鎮；平板與電腦恢復完整南投縣地圖。 */
+function fitMapToActiveRegion(area){
+  const svg = $('map');
+  if(!svg) return;
+
+  if(!matchMedia('(max-width:720px)').matches){
+    svg.setAttribute('viewBox','0 0 300 300');
+    svg.setAttribute('aria-label','南投縣 13 鄉鎮市地圖');
+    return;
+  }
+
+  const region = Array.from(svg.querySelectorAll('.region')).find(r=>r.dataset.town === area);
+  if(!region) return;
+  const box = region.getBBox();
+  const padding = Math.max(box.width, box.height) * .16;
+  svg.setAttribute('viewBox', [
+    box.x - padding,
+    box.y - padding,
+    box.width + padding * 2,
+    box.height + padding * 2,
+  ].join(' '));
+  svg.setAttribute('aria-label', `${area}地圖`);
+}
+
 function highlightRegion(area){
+  $('mobileTownName').textContent = area;
   if(!mapReady) return;
   document.querySelectorAll('.region, .region-label').forEach(r=>r.classList.remove('active'));
   document.querySelectorAll(`[data-town="${area}"]`).forEach(r=>r.classList.add('active'));
+  fitMapToActiveRegion(area);
   const svg = $('map');
   const label = Array.from(svg.querySelectorAll('.region-label')).find(r=>r.dataset.town === area);
   let pin = svg.querySelector('.map-pin');
@@ -1952,6 +2097,11 @@ function handleAnswer(btn, choice, q){
     score++; $('score').textContent = score;
     $('progressBar').style.width = (score/GOAL)*100 + '%';
     const last = score >= GOAL;
+    if(last){
+      playVictorySound();
+    }else{
+      playCorrectSound();
+    }
     openModal(true, '🎉', '恭喜您答對！',
       last ? '答對 5 題，順利過關！' : '做得好，準備進入下一關！',
       last ? '看看結果 ▶' : '下一關 ▶', next);
